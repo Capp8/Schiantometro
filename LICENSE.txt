@@ -1,6 +1,6 @@
 LICENSE
 
-Copyright (c) 2026 Davide Cappelletti (Capp8). All rights reserved.
+Copyright (c) 2026 GIORGIO MARTIGNONI (Capp8). All rights reserved.
 
 Commercial and Non-Commercial Use Restriction Notice:
 This software and its associated documentation files (the "Software") are proprietary and 
