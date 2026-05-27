@@ -21,7 +21,8 @@
 </ul>
 
 <h2>Dati Tecnici e Fonti</h2>
-<p>Il simulatore utilizza parametri oggettivi derivati dalla letteratura scientifica sulla sicurezza stradale:</p>
+<p>Il simulatore utilizza parametri oggettivi derivati dalla <a href="https://ceremsslazio.astralspa.it/ceremss/PdfKnowledgeBase/Rapporto_Alcol.pdf">letteratura scientifica</a>
+ sulla sicurezza stradale:</p>
 <ul>
     <li>Coefficienti di distribuzione antropometrici (0.73 per uomini, 0.66 per donne).</li>
     <li>Tasso di eliminazione costante stimato in 0.17 g/l per ora.</li>
