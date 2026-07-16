@@ -194,7 +194,29 @@ export default function App() {
   const [detectedDistance, setDetectedDistance] = useState<number | null>(null);
   const [drunkBlurActive, setDrunkBlurActive] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
-  const [menuSubPage, setMenuSubPage] = useState<'main' | 'settings' | 'install' | 'history' | 'backup' | 'reset' | 'formula'>('main');
+  const [menuSubPage, setMenuSubPage] = useState<'main' | 'settings' | 'install' | 'history' | 'backup' | 'reset' | 'formula' | 'privacy'>('main');
+
+  // --- GDPR Cookie Consent ---
+  const [cookieConsent, setCookieConsent] = useState<'pending' | 'accepted' | 'rejected'>(() => {
+    const saved = localStorage.getItem('schiantometro_cookie_consent');
+    if (saved === 'accepted' || saved === 'rejected') return saved;
+    return 'pending';
+  });
+
+  const handleCookieAccept = () => {
+    setCookieConsent('accepted');
+    localStorage.setItem('schiantometro_cookie_consent', 'accepted');
+  };
+
+  const handleCookieReject = () => {
+    setCookieConsent('rejected');
+    localStorage.setItem('schiantometro_cookie_consent', 'rejected');
+  };
+
+  const handleCookieRevoke = () => {
+    setCookieConsent('pending');
+    localStorage.removeItem('schiantometro_cookie_consent');
+  };
 
   const openMenu = () => {
     setMenuSubPage('main');
@@ -432,6 +454,17 @@ export default function App() {
       setDrunkBlurActive(false);
     }
   }, [drinks]);
+
+  // --- Inject Microsoft Clarity ONLY after explicit cookie consent (GDPR Art.7) ---
+  useEffect(() => {
+    if (cookieConsent === 'accepted' && !(window as any).clarity) {
+      (function(c: any, l: any, a: string, r: string, i: string, t?: any, y?: any) {
+        c[a] = c[a] || function() { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, 'clarity', 'script', 'xng7bm3wi9');
+    }
+  }, [cookieConsent]);
 
   const fetchNearbyHospitals = (lat: number, lon: number) => {
     setHospitalsLoading(true);
@@ -1394,6 +1427,7 @@ export default function App() {
                     {menuSubPage === 'backup' && '📊 Esporta / Importa'}
                     {menuSubPage === 'reset' && '⚠️ Reset Totale'}
                     {menuSubPage === 'formula' && '📖 Formula BAC'}
+                    {menuSubPage === 'privacy' && '🔒 Privacy & Cookie'}
                   </h3>
                 </div>
                 <button 
@@ -1464,6 +1498,14 @@ export default function App() {
                       className="w-full text-left p-3.5 bg-red-100 hover:bg-red-200 border-4 border-black rounded-xl font-black text-sm shadow-[4px_4px_0_0_rgba(0,0,0,1)] flex items-center justify-between transition-all text-red-700"
                     >
                       <span>⚠️ Reset Totale App</span>
+                      <span>➔</span>
+                    </button>
+
+                    <button
+                      onClick={() => setMenuSubPage('privacy')}
+                      className="w-full text-left p-3.5 bg-white hover:bg-gray-50 border-4 border-black rounded-xl font-black text-sm shadow-[4px_4px_0_0_rgba(0,0,0,1)] flex items-center justify-between transition-all"
+                    >
+                      <span>🔒 Privacy & Cookie Policy</span>
                       <span>➔</span>
                     </button>
                   </div>
@@ -1859,11 +1901,150 @@ export default function App() {
                 </div>
               )}
 
+              {/* Page 8: Privacy & Cookie Policy */}
+              {menuSubPage === 'privacy' && (
+                <div className="space-y-4 text-left text-xs leading-relaxed font-bold text-gray-800">
+                  <div className="bg-white border-4 border-black p-4 rounded-xl shadow-[4px_4px_0_0_rgba(0,0,0,1)] space-y-3">
+                    <h4 className="text-sm font-black uppercase text-black border-b-2 border-black pb-1">🔒 Informativa Privacy</h4>
+                    <p>
+                      Ai sensi del <strong>Regolamento UE 2016/679 (GDPR)</strong>, della <strong>Direttiva ePrivacy 2002/58/CE</strong> e del <strong>D.Lgs. 196/2003</strong> (Codice Privacy italiano, aggiornato dal D.Lgs. 101/2018), ti informiamo su come trattiamo i tuoi dati.
+                    </p>
+                  </div>
+
+                  <div className="bg-white border-4 border-black p-4 rounded-xl shadow-[4px_4px_0_0_rgba(0,0,0,1)] space-y-3">
+                    <h5 className="text-[11px] font-black uppercase text-gray-600">1. Titolare del Trattamento</h5>
+                    <p>Il titolare del trattamento è il team OBC, contattabile tramite la repository GitHub del progetto.</p>
+                  </div>
+
+                  <div className="bg-white border-4 border-black p-4 rounded-xl shadow-[4px_4px_0_0_rgba(0,0,0,1)] space-y-3">
+                    <h5 className="text-[11px] font-black uppercase text-gray-600">2. Dati Raccolti & Finalità</h5>
+                    <ul className="list-disc pl-4 space-y-1.5">
+                      <li><strong>Dati inseriti dall'utente</strong> (peso, sesso, bevande): memorizzati <strong>esclusivamente in locale</strong> sul tuo dispositivo tramite <code>localStorage</code>. Non vengono mai trasmessi a server esterni.</li>
+                      <li><strong>Dati di navigazione (Analytics)</strong>: se accetti i cookie analitici, utilizziamo <strong>Microsoft Clarity</strong> per raccogliere dati anonimi di utilizzo (click, scroll, sessioni). Clarity può impostare cookie di profilazione. Questi dati ci aiutano a migliorare l'esperienza utente.</li>
+                    </ul>
+                  </div>
+
+                  <div className="bg-white border-4 border-black p-4 rounded-xl shadow-[4px_4px_0_0_rgba(0,0,0,1)] space-y-3">
+                    <h5 className="text-[11px] font-black uppercase text-gray-600">3. Cookie Utilizzati</h5>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-[10px] border-collapse">
+                        <thead>
+                          <tr className="border-b-2 border-black">
+                            <th className="text-left py-1 pr-2">Cookie</th>
+                            <th className="text-left py-1 pr-2">Tipo</th>
+                            <th className="text-left py-1 pr-2">Fornitore</th>
+                            <th className="text-left py-1">Finalità</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr className="border-b border-gray-200">
+                            <td className="py-1 pr-2 font-mono">localStorage</td>
+                            <td className="py-1 pr-2">Tecnico</td>
+                            <td className="py-1 pr-2">Locale</td>
+                            <td className="py-1">Salvataggio preferenze e sessioni</td>
+                          </tr>
+                          <tr className="border-b border-gray-200">
+                            <td className="py-1 pr-2 font-mono">_clck, _clsk</td>
+                            <td className="py-1 pr-2">Analitico</td>
+                            <td className="py-1 pr-2">Microsoft Clarity</td>
+                            <td className="py-1">Analisi comportamento utente</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1 pr-2 font-mono">MUID, ANONCHK</td>
+                            <td className="py-1 pr-2">Profilazione</td>
+                            <td className="py-1 pr-2">Microsoft</td>
+                            <td className="py-1">Identificazione sessione anonima</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div className="bg-white border-4 border-black p-4 rounded-xl shadow-[4px_4px_0_0_rgba(0,0,0,1)] space-y-3">
+                    <h5 className="text-[11px] font-black uppercase text-gray-600">4. Base Giuridica</h5>
+                    <ul className="list-disc pl-4 space-y-1">
+                      <li><strong>Cookie tecnici</strong> (localStorage): legittimo interesse / necessità contrattuale (Art. 6.1.b GDPR). Non richiedono consenso.</li>
+                      <li><strong>Cookie analitici e di profilazione</strong> (Clarity): consenso esplicito dell'utente (Art. 6.1.a GDPR, Art. 122 D.Lgs. 196/2003). Attivati solo dopo accettazione del banner.</li>
+                    </ul>
+                  </div>
+
+                  <div className="bg-white border-4 border-black p-4 rounded-xl shadow-[4px_4px_0_0_rgba(0,0,0,1)] space-y-3">
+                    <h5 className="text-[11px] font-black uppercase text-gray-600">5. I Tuoi Diritti (Artt. 15-22 GDPR)</h5>
+                    <p>Hai il diritto di accesso, rettifica, cancellazione, limitazione, opposizione e portabilità dei dati. Puoi esercitare i tuoi diritti contattandoci tramite GitHub.</p>
+                  </div>
+
+                  <div className="bg-white border-4 border-black p-4 rounded-xl shadow-[4px_4px_0_0_rgba(0,0,0,1)] space-y-3">
+                    <h5 className="text-[11px] font-black uppercase text-gray-600">6. Gestione Consenso Cookie</h5>
+                    <p>Stato attuale: <strong className={cookieConsent === 'accepted' ? 'text-green-600' : cookieConsent === 'rejected' ? 'text-red-600' : 'text-yellow-600'}>
+                      {cookieConsent === 'accepted' && '✅ Cookie analitici accettati'}
+                      {cookieConsent === 'rejected' && '❌ Cookie analitici rifiutati'}
+                      {cookieConsent === 'pending' && '⏳ In attesa di scelta'}
+                    </strong></p>
+                    <button
+                      onClick={handleCookieRevoke}
+                      className="w-full py-2.5 bg-yellow-100 hover:bg-yellow-200 text-black font-black border-2 border-black rounded-lg shadow-[2px_2px_0_0_rgba(0,0,0,1)] transition-all text-center text-xs"
+                    >
+                      🔄 REVOCA / MODIFICA CONSENSO COOKIE
+                    </button>
+                  </div>
+
+                  <div className="bg-gray-50 border-2 border-gray-300 p-3 rounded-lg text-[10px] text-gray-500 leading-relaxed">
+                    <p>Ultimo aggiornamento: Luglio 2026. Questa informativa è conforme al Regolamento UE 2016/679 (GDPR), alla Direttiva ePrivacy 2002/58/CE, al D.Lgs. 196/2003 e alle Linee Guida del Garante Privacy italiano sui cookie (10 giugno 2021).</p>
+                  </div>
+                </div>
+              )}
+
               <div className="text-[10px] font-bold text-gray-400 text-center pt-2 border-t border-gray-150">
                 Schiantometro v1.3.0 · OBC
               </div>
             </motion.div>
           </div>
+        )}
+      </AnimatePresence>
+
+      {/* ========== GDPR Cookie Consent Banner ========== */}
+      <AnimatePresence>
+        {cookieConsent === 'pending' && (
+          <motion.div
+            initial={{ y: 200, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 200, opacity: 0 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            className="fixed bottom-0 left-0 right-0 z-[60] p-3 sm:p-4"
+          >
+            <div className="max-w-lg mx-auto bg-white border-4 border-black rounded-xl p-4 sm:p-5 shadow-[6px_6px_0_0_rgba(0,0,0,1)] space-y-3">
+              <div className="flex items-start gap-2">
+                <span className="text-2xl">🍪</span>
+                <div>
+                  <h4 className="font-black text-sm text-black uppercase">Cookie & Privacy</h4>
+                  <p className="text-[11px] font-bold text-gray-700 leading-relaxed mt-1">
+                    Questo sito utilizza <strong>cookie tecnici</strong> (necessari al funzionamento) e <strong>cookie analitici di terze parti</strong> (Microsoft Clarity) per migliorare l'esperienza utente.
+                    I cookie analitici vengono attivati <strong>solo con il tuo consenso esplicito</strong>, ai sensi del GDPR (UE 2016/679) e del D.Lgs. 196/2003.
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleCookieAccept}
+                  className="flex-1 py-2.5 bg-[#a3e635] hover:bg-[#86efac] text-black font-black text-xs border-2 border-black rounded-lg shadow-[2px_2px_0_0_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 transition-all uppercase"
+                >
+                  ✅ Accetta Tutti
+                </button>
+                <button
+                  onClick={handleCookieReject}
+                  className="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-black font-black text-xs border-2 border-black rounded-lg shadow-[2px_2px_0_0_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 transition-all uppercase"
+                >
+                  ❌ Solo Necessari
+                </button>
+              </div>
+              <button
+                onClick={() => { setMenuSubPage('privacy'); setIsMenuOpen(true); }}
+                className="w-full text-[10px] font-bold text-gray-500 hover:text-black underline transition-colors text-center"
+              >
+                Leggi la Privacy & Cookie Policy completa
+              </button>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
