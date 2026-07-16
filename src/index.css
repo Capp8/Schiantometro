@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+@keyframes drunk-sway {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(var(--sway-x), calc(-1 * var(--sway-y))) rotate(var(--sway-r));
+  }
+  50% {
+    transform: translate(calc(-1 * var(--sway-x)), var(--sway-y)) rotate(calc(-1 * var(--sway-r)));
+  }
+  75% {
+    transform: translate(var(--sway-x), var(--sway-y)) rotate(calc(0.5 * var(--sway-r)));
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes vignette-pulse {
+  0%, 100% {
+    opacity: calc(var(--vignette-opacity) * 0.8);
+  }
+  50% {
+    opacity: calc(var(--vignette-opacity) * 1.2);
+  }
+}
+
+.drunk-effect {
+  animation: drunk-sway var(--sway-duration) ease-in-out infinite;
+  filter: blur(var(--drunk-blur));
+  transform-origin: center center;
+  will-change: transform, filter;
+  transition: filter 1.2s ease-out;
+}
+
+.vignette-effect {
+  animation: vignette-pulse 4s ease-in-out infinite;
+  will-change: opacity;
+}
