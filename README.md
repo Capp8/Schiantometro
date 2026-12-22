@@ -14,6 +14,9 @@ Niente prediche: solo **matematica applicata al tuo rischio di disfare l'auto**.
 ## Cosa c'è sotto il cofano?
 *   **Algoritmo noioso:** Calcola il tuo BAC (Blood Alcohol Content) tenendo conto che l'alcol richiede tempo per l'assorbimento e lo smaltimento metabolico.
 *   **Esponenziale della panda distrutta:** Mentre tu ti senti più pilota, il tuo rischio di incidente sale in modo esponenziale. Il tool mostra il moltiplicatore di rischio reale rispetto a un guidatore sobrio.
+*   **In tempo reale:** Il tempo scorre da solo. Riapri l'app due ore dopo e trovi il tasso aggiornato, con l'ora in cui torni sotto il limite e quella in cui sei a zero.
+*   **Caso peggiore:** Accanto alla stima c'è quella prudente, per chi smaltisce lentamente.
+*   **Panda contro muro:** Più bevi, più si avvicina. Oltre 2 g/l non si avvicina più.
 *   **Realismo:** Mette a confronto la guida in condizioni ottimali con la tua situazione attuale. Di solito la statistica non è dalla tua parte.
 
 ---
@@ -49,6 +52,9 @@ Il tempo di metabolizzazione progressiva ($T$, in ore) per considerare l'assorbi
 
 $$T = \frac{\text{Durata della bevuta (ore)}}{2} + \text{Tempo trascorso dall'ultimo drink}$$
 
+### 4. Stima nel Caso Peggiore
+Accanto alla stima base viene mostrato un valore prudente, calcolato con i coefficienti originali di Widmark ($r$ = **0.68** uomini, **0.55** donne), uno smaltimento lento ($\beta$ = **0.10 g/l** all'ora) e nessuno sconto per lo stomaco pieno. Se supera 0.5 g/l mentre la stima base no, l'app lo segnala.
+
 ---
 
 ### 📈 La Curva del Rischio di Incidenti (Borkenstein)
@@ -75,8 +81,35 @@ Lo Schiantometro è predisposto come PWA installabile su qualsiasi smartphone:
 
 ---
 
+Dopo la prima visita funziona anche **senza rete** e si aggiorna da solo quando esce una nuova versione.
+
+---
+
 ## 💾 Esportazione & Backup
 Puoi esportare la cronologia delle tue sessioni in formato **Excel (CSV italiano con separatore `;`)** per tracciare le tue abitudini nel tempo o esportare un backup strutturato **JSON** per trasferire i dati da un dispositivo all'altro.
+
+---
+
+## 🔒 Privacy & Sicurezza
+*   Peso, sesso, drink e storico restano nel browser (`localStorage`): non vengono inviati a nessuno.
+*   La posizione viene chiesta **solo quando tocchi un pulsante**. Per i taxi il calcolo avviene sul dispositivo; per gli ospedali a OpenStreetMap arriva una posizione arrotondata a circa 1 km.
+*   Le statistiche (Microsoft Clarity) partono **solo dopo il consenso**, con testi e numeri oscurati.
+*   Font inclusi nel sito, nessuna richiesta a Google Fonts. Una Content Security Policy limita i server contattabili.
+
+---
+
+## 🛠️ Sviluppo
+Serve Node.js 22.18 o successivo.
+
+```bash
+npm ci          # installa le dipendenze
+npm run dev     # avvia in locale su http://localhost:3000/Schiantometro/
+npm run lint    # controllo dei tipi
+npm test        # test del modello, dei dati e delle esportazioni
+npm run build   # build di produzione in dist/
+```
+
+Ogni push su `main` esegue controlli e test e, se passano, pubblica su GitHub Pages.
 
 ---
 

@@ -2,45 +2,42 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Schiantometro - Calcola Tasso Alcolemico & Rischio Incidenti</title>
     <meta name="description" content="Calcola il tasso alcolemico stimato (BAC) e visualizza il moltiplicatore del rischio di incidenti stradali. Un simulatore matematico basato sulle formule di Widmark, Watson e Borkenstein." />
-    <meta name="keywords" content="schiantometro, tasso alcolemico, BAC, alcol test online, calcolo tasso alcolico, widmark, borkenstein, sicurezza stradale, guida sicura, prevenzione incidenti" />
     <meta name="author" content="OBC Team" />
     <meta name="robots" content="index, follow" />
-    
-    <!-- Canonical link to declare the official URL -->
-    <link rel="canonical" href="https://ibcos.github.io/Schiantometro/" />
+    <link rel="canonical" href="https://capp8.github.io/Schiantometro/" />
 
-    <!-- Open Graph / Facebook Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ibcos.github.io/Schiantometro/" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:site_name" content="Schiantometro" />
+    <meta property="og:url" content="https://capp8.github.io/Schiantometro/" />
     <meta property="og:title" content="Schiantometro - Calcolatore Tasso Alcolemico & Rischio Incidenti" />
     <meta property="og:description" content="Calcola il tuo tasso alcolemico (BAC) e stima la probabilità statistica di incidente stradale prima di metterti alla guida." />
-    <meta property="og:image" content="/Schiantometro/og-image.png" />
+    <!-- WhatsApp e simili vogliono un indirizzo assoluto -->
+    <meta property="og:image" content="https://capp8.github.io/Schiantometro/og-cover.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
-    <!-- Twitter Card Preview -->
+    <meta property="og:image:alt" content="Schiantometro: un tachimetro del tasso alcolemico e una Panda che va verso un muro" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://ibcos.github.io/Schiantometro/" />
-    <meta name="twitter:title" content="Schiantometro - Calcolatore Tasso Alcolemico & Rischio" />
-    <meta name="twitter:description" content="Calcola il tasso alcolemico (BAC) e scopri il moltiplicatore del rischio di incidente stradale." />
-    <meta name="twitter:image" content="/Schiantometro/og-image.png" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#ff90e8" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Schiantometro" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-
-    <!-- Microsoft Clarity: loaded conditionally via React after cookie consent (GDPR) -->
   </head>
-  <body>
+  <!-- data-clarity-mask: se l'utente accetta le statistiche, drink, peso e BAC restano oscurati -->
+  <body data-clarity-mask="true">
     <div id="root"></div>
+    <noscript>
+      <p>
+        Lo Schiantometro ha bisogno di JavaScript. In caso di emergenza chiama il <a href="tel:112">112</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

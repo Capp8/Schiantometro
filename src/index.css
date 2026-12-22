@@ -1,41 +1,220 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@keyframes drunk-sway {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
+/* Font serviti dal sito stesso: nessuna richiesta a Google, funzionano anche offline. */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Anton';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/anton/files/anton-latin-400-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Anton', 'Arial Narrow', Impact, sans-serif;
+  --color-paper: #f4f4f0;
+  --color-pink: #ff90e8;
+  --color-sun: #facc15;
+  --color-lilac: #c4b5fd;
+  --color-lime: #a3e635;
+  --color-sos: #c81e1e;
+  --shadow-hard: 4px 4px 0 0 #000;
+  --shadow-hard-lg: 8px 8px 0 0 #000;
+  --animate-pop: pop 0.25s ease-out;
+  --animate-rise: rise 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* Margini che tengono conto di tacca e barra Home, anche con il telefono ruotato. */
+@utility gutter {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  @media (width >= 40rem) {
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
   }
-  25% {
-    transform: translate(var(--sway-x), calc(-1 * var(--sway-y))) rotate(var(--sway-r));
+}
+@utility bottom-safe {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
   }
-  50% {
-    transform: translate(calc(-1 * var(--sway-x)), var(--sway-y)) rotate(calc(-1 * var(--sway-r)));
+  body {
+    background: var(--color-paper);
+    /* Retino a griglia, come nella grafica del progetto. */
+    background-image: linear-gradient(#0000000d 1px, transparent 1px), linear-gradient(90deg, #0000000d 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: #000;
+    font-family: var(--font-sans);
+    font-weight: 500;
   }
-  75% {
-    transform: translate(var(--sway-x), var(--sway-y)) rotate(calc(0.5 * var(--sway-r)));
+  button,
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+    touch-action: manipulation;
   }
+  button:disabled {
+    cursor: progress;
+  }
+  :focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-pink);
+  }
+  input[type='number'] {
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border-4 border-black bg-white p-5 shadow-hard-lg sm:p-7;
+  }
+  .card-title {
+    @apply font-display text-2xl leading-tight uppercase sm:text-3xl;
+  }
+  .box {
+    @apply rounded-xl border-4 border-black bg-white p-4 shadow-hard;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-4 border-black px-4 py-2 text-center font-bold uppercase shadow-hard;
+    transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s;
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 0 #000;
+    }
+  }
+  .btn:active:not(:disabled) {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 #000;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-lg border-4 border-black bg-white px-3 py-2 text-base font-bold;
+  }
+  .field:focus {
+    background: #fef9c3;
+  }
+  .field[aria-invalid='true'] {
+    background: #fee2e2;
+  }
+  .sticker {
+    @apply inline-block border-black font-bold;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes splash {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -110px) scale(2);
+  }
+}
+@keyframes sway {
+  0%,
   100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-}
-
-@keyframes vignette-pulse {
-  0%, 100% {
-    opacity: calc(var(--vignette-opacity) * 0.8);
+    transform: rotate(calc(-1 * var(--sway))) translateX(calc(-6px * var(--sway-n)));
   }
   50% {
-    opacity: calc(var(--vignette-opacity) * 1.2);
+    transform: rotate(var(--sway)) translateX(calc(6px * var(--sway-n)));
+  }
+}
+@keyframes smoke {
+  from {
+    opacity: 0.85;
+    transform: translateY(0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.5);
   }
 }
 
-.drunk-effect {
-  animation: drunk-sway var(--sway-duration) ease-in-out infinite;
-  filter: blur(var(--drunk-blur));
-  transform-origin: center center;
-  will-change: transform, filter;
-  transition: filter 1.2s ease-out;
+.splash {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  font-size: 2.25rem;
+  transform: translate(-50%, 0) scale(0.6);
+  animation: splash 0.6s ease-out forwards;
+}
+/* L'ondeggiamento sta solo sul risultato: i pulsanti restano fermi e cliccabili. */
+.sway {
+  animation: sway 5s ease-in-out infinite;
+}
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 45%, #ef444473 100%);
+  transition: opacity 0.8s;
+}
+.needle,
+.car {
+  transition: transform 0.9s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smoke 2.2s ease-out infinite;
 }
 
-.vignette-effect {
-  animation: vignette-pulse 4s ease-in-out infinite;
-  will-change: opacity;
+/* Finestra del menu: <dialog> nativo, quindi focus intrappolato ed Esc già gestiti. */
+.menu {
+  margin: auto;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: min(90dvh, 52rem);
+  overscroll-behavior: contain;
+}
+.menu[open] {
+  display: flex;
+  animation: rise 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.menu::backdrop {
+  background: #000000a6;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
